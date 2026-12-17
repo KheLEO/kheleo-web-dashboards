@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { browserClient } from "@/lib/api/browser-client";
 import { asApiError } from "@/lib/api/errors";
+import { GithubSignInButton } from "./github-sign-in-button";
 
 const resultSchema = z.object({ destination: z.enum(["/athlete", "/organizer", "/scout"]) });
 
@@ -14,10 +15,11 @@ export function GithubAccountLinkForm() {
   const flight = useRef(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (!hydrated || flight.current) return;
+    if (!hydrated || flight.current || expired) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     flight.current = true;
@@ -31,13 +33,26 @@ export function GithubAccountLinkForm() {
       const { destination } = resultSchema.parse(response.data);
       window.location.assign(destination);
     } catch (error: unknown) {
-      setFailure(asApiError(error).message);
+      const issue = asApiError(error);
+      setFailure(issue.message);
+      if (issue.problem.code === "GITHUB_LINK_EXPIRED") setExpired(true);
       flight.current = false;
       setBusy(false);
     } finally {
       form.reset();
     }
   }
+
+  if (expired)
+    return (
+      <section className="space-y-4" aria-label="Restart account linking">
+        <p role="alert" className="text-sm leading-6">
+          Your linking session expired. Verify with GitHub again, then enter your existing KheLEO
+          password in the new form. Your account and passport have not been changed.
+        </p>
+        <GithubSignInButton />
+      </section>
+    );
 
   return (
     <form className="space-y-4" onSubmit={(event) => void submit(event)} aria-busy={busy}>
@@ -75,6 +90,14 @@ export function GithubAccountLinkForm() {
       <Button type="submit" className="w-full" disabled={!hydrated || busy}>
         {busy ? "Verifying account…" : "Verify password and link GitHub"}
       </Button>
+      {!busy && (
+        <a
+          className="inline-flex min-h-11 items-center text-sm text-primary underline"
+          href="/login"
+        >
+          Restart GitHub sign-in
+        </a>
+      )}
       <p className="text-xs leading-5 text-muted-foreground">
         If you do not know the password, contact the maintainers for account recovery. No account or
         passport is reset by this form.

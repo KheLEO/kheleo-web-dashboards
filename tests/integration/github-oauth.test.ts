@@ -250,7 +250,9 @@ it("links only a browser-bound proof, creates the original account session and p
   expect((await link()).status).toBe(401);
 });
 it("requires same-origin intent, an active proof and explicit consent without trusting client tokens", async () => {
-  expect((await link()).status).toBe(401);
+  const missing = await link();
+  expect(missing.status).toBe(401);
+  expect(await missing.json()).toMatchObject({ code: "GITHUB_LINK_EXPIRED" });
   await rememberGithubLink("server-only-proof");
   expect((await link(undefined, "https://attacker.example")).status).toBe(403);
   expect((await link({ password: "synthetic", confirmLink: false })).status).toBe(400);
@@ -283,7 +285,10 @@ it("rejects expired proof and clears a pending link when a new GitHub flow start
   const nonce = mocks.jar.get("kheleo_github_link")!;
   await store.delete(`oauth:github:link:${nonce}`);
   expect(await hasGithubLink()).toBe(false);
-  expect((await link()).status).toBe(401);
+  const expired = await link();
+  expect(expired.status).toBe(401);
+  expect(await expired.json()).toMatchObject({ code: "GITHUB_LINK_EXPIRED" });
+  expect(mocks.jar.has("kheleo_github_link")).toBe(false);
   await rememberGithubLink("replacement-proof");
   const replacement = mocks.jar.get("kheleo_github_link")!;
   await start();

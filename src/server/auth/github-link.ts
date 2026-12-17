@@ -57,13 +57,17 @@ export async function linkGithubAccount(request: Request): Promise<Response> {
     assertOrigin(request);
     if (!authMethods().github) fail(503, "GitHub sign-in is not enabled.");
     const nonce = await linkNonce();
-    if (!nonce) fail(401, "Start GitHub sign-in again before linking your account.");
+    if (!nonce)
+      fail(401, "Your linking session expired. Start GitHub sign-in again.", "GITHUB_LINK_EXPIRED");
     const input = inputSchema.parse(await request.json().catch(() => null));
     await rateLimit("github-link", 30, lifetime);
     await rateLimit(`github-link:${nonce}`, 5, lifetime);
     const store = getStore();
     const raw = await store.get(`oauth:github:link:${nonce}`);
-    if (!raw) fail(401, "Account linking expired. Start GitHub sign-in again.");
+    if (!raw) {
+      await clearGithubLink();
+      fail(401, "Your linking session expired. Start GitHub sign-in again.", "GITHUB_LINK_EXPIRED");
+    }
     const proof = proofSchema.parse(JSON.parse(raw) as unknown);
     const lock = `oauth:github:link:lock:${nonce}`;
     const owner = randomUUID();
