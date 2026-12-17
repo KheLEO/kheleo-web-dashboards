@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Github } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { GithubSignInButton } from "./github-sign-in-button";
 import { authMethods } from "@/server/auth/methods";
 import { LoginForm } from "./login-form";
 import { RegistrationForm } from "./registration-form";
@@ -32,12 +31,7 @@ export function AuthEntry({ mode, error }: AuthEntryProps) {
       )}
       {methods.github && (
         <section className="space-y-4" aria-label="GitHub sign-in">
-          <form action="/api/session/github" method="post">
-            <Button type="submit" className="w-full">
-              <Github size={18} aria-hidden="true" />
-              Continue with GitHub
-            </Button>
-          </form>
+          <GithubSignInButton />
           <p className="text-sm leading-6 text-muted-foreground">
             Use your existing GitHub account. No new password or email code is needed. We request
             your profile and email, never repository access.

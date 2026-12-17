@@ -8,7 +8,7 @@ import { envelope } from "@/lib/api/response-decoders";
 import { ApiError } from "@/lib/api/errors";
 import { getEnvironment } from "@/server/env";
 import { callNest } from "@/server/api/nest-client";
-import { fail, problemResponse } from "@/server/api/problem";
+import { fail, privateJson, problemResponse } from "@/server/api/problem";
 import { assertOrigin } from "@/server/security/request-origin";
 import { rateLimit } from "@/server/security/rate-limit";
 import { getStore } from "./session-store";
@@ -69,10 +69,9 @@ export async function startGithubSignIn(request: Request): Promise<Response> {
       createHash("sha256").update(verifier).digest("base64url"),
     );
     authorize.searchParams.set("code_challenge_method", "s256");
-    return NextResponse.redirect(authorize, {
-      status: 303,
-      headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
-    });
+    const response = privateJson({ url: authorize.href });
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
   } catch (error: unknown) {
     return problemResponse(error);
   }

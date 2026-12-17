@@ -81,10 +81,12 @@ function start(originHeader = origin): Promise<Response> {
 }
 async function pending(): Promise<{ nonce: string; verifier: string; authorize: URL }> {
   const response = await start();
-  expect(response.status).toBe(303);
+  expect(response.status).toBe(200);
+  expect(response.headers.has("location")).toBe(false);
+  const { url } = (await response.json()) as { url: string };
   const nonce = mocks.jar.get(cookie)!;
   const flow = JSON.parse((await store.get(`oauth:github:${nonce}`))!) as { verifier: string };
-  return { nonce, verifier: flow.verifier, authorize: new URL(response.headers.get("location")!) };
+  return { nonce, verifier: flow.verifier, authorize: new URL(url) };
 }
 it("starts a same-origin PKCE flow with a short-lived HttpOnly cookie and identity-only scopes", async () => {
   const { nonce, verifier, authorize } = await pending();
