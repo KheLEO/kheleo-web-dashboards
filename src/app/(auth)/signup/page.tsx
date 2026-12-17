@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { RegistrationForm } from "@/features/auth/registration-form";
+import { AuthEntry } from "@/features/auth/auth-entry";
+
+export const dynamic = "force-dynamic";
 
 export default function SignupPage() {
   return (
@@ -8,7 +10,7 @@ export default function SignupPage() {
       <p className="mb-7 mt-2 text-sm text-muted-foreground">
         Sign up to manage your sports profile, organize tournaments, or scout grassroots talent.
       </p>
-      <RegistrationForm />
+      <AuthEntry mode="register" />
       <p className="mt-6 text-sm text-muted-foreground">
         Already registered?{" "}
         <Link className="text-primary underline underline-offset-4" href="/login">

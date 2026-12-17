@@ -17,7 +17,10 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm build
+# Public socket origins must be present while Next.js builds the browser bundle.
+ARG NEXT_PUBLIC_SOCKET_ORIGIN
+ARG NEXT_PUBLIC_WS_URL
+RUN NEXT_PUBLIC_SOCKET_ORIGIN="${NEXT_PUBLIC_SOCKET_ORIGIN:-${NEXT_PUBLIC_WS_URL:-http://localhost:3000}}" pnpm build
 
 FROM base AS runner
 ENV NODE_ENV=production
