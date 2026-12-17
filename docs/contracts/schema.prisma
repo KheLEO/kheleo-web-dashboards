@@ -116,6 +116,7 @@ model User {
   passwordHash      String?  @map("password_hash") @db.VarChar(255)
   phone             String?  @unique @db.VarChar(20)
   email             String?  @unique @db.VarChar(255)
+  githubSubject     String?  @unique @map("github_subject") @db.Uuid
   role              UserRole @default(ATHLETE)
   isActive          Boolean  @default(true) @map("is_active")
   isRecoveryBlocked Boolean  @default(false) @map("is_recovery_blocked")
@@ -637,6 +638,7 @@ enum TelemetrySource {
 }
 
 model WearableSession {
+  hardwareObservedAt   DateTime?       @map("hardware_observed_at") @db.Timestamptz
   readingsCount        Int             @default(0) @map("readings_count")
   heartRateSum         Float           @default(0) @map("heart_rate_sum")
   spo2Sum              Float           @default(0) @map("spo2_sum")

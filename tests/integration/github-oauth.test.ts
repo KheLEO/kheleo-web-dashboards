@@ -26,6 +26,7 @@ vi.mock("next/headers", () => ({
 vi.mock("@/server/api/nest-client", () => ({ callNest: mocks.callNest }));
 vi.mock("@/server/auth/session", () => ({ createSession: mocks.createSession }));
 import { startGithubSignIn, completeGithubSignIn } from "@/server/auth/github-oauth";
+import { rememberGithubLink, hasGithubLink, linkGithubAccount } from "@/server/auth/github-link";
 
 const origin = "https://kheleo.example.test";
 const cookie = "kheleo_github_flow";
@@ -209,6 +210,92 @@ it("sanitizes provider cancellation and preserves existing-account conflicts", a
   );
   expect(response.headers.get("location")).toBe(`${origin}/login?authError=link_required`);
   expect(mocks.createSession).not.toHaveBeenCalled();
+  expect(await hasGithubLink()).toBe(true);
+  expect(mocks.set).toHaveBeenCalledWith(
+    "kheleo_github_link",
+    expect.stringMatching(/^[a-f0-9]{64}$/),
+    expect.objectContaining({ httpOnly: true, secure: true, maxAge: 300 }),
+  );
+});
+
+function link(
+  body: Record<string, unknown> = { password: "synthetic-existing-password", confirmLink: true },
+  requestOrigin = origin,
+): Promise<Response> {
+  return linkGithubAccount(
+    new Request(`${origin}/api/session/github/link`, {
+      method: "POST",
+      headers: { Origin: requestOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+it("links only a browser-bound proof, creates the original account session and prevents replay", async () => {
+  await rememberGithubLink("server-only-proof");
+  const response = await link();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ destination: "/athlete" });
+  expect(mocks.callNest).toHaveBeenCalledWith(
+    expect.objectContaining({
+      path: "auth/github/link",
+      body: JSON.stringify({
+        identityAccessToken: "server-only-proof",
+        password: "synthetic-existing-password",
+        confirmLink: true,
+      }),
+    }),
+  );
+  expect(mocks.createSession).toHaveBeenCalledOnce();
+  expect(await hasGithubLink()).toBe(false);
+  expect((await link()).status).toBe(401);
+});
+it("requires same-origin intent, an active proof and explicit consent without trusting client tokens", async () => {
+  expect((await link()).status).toBe(401);
+  await rememberGithubLink("server-only-proof");
+  expect((await link(undefined, "https://attacker.example")).status).toBe(403);
+  expect((await link({ password: "synthetic", confirmLink: false })).status).toBe(400);
+  expect(
+    (await link({ password: "synthetic", confirmLink: true, identityAccessToken: "forged" }))
+      .status,
+  ).toBe(400);
+  expect(mocks.callNest).not.toHaveBeenCalled();
+});
+it("retains the challenge after a rejected password but limits attempts and never creates a session", async () => {
+  await rememberGithubLink("server-only-proof");
+  mocks.callNest.mockRejectedValue(
+    new ApiError({
+      status: 401,
+      type: "about:blank",
+      title: "Unauthorized",
+      detail: "Password could not be verified.",
+      instance: "",
+      timestamp: new Date().toISOString(),
+    }),
+  );
+  for (let attempt = 0; attempt < 5; attempt++) expect((await link()).status).toBe(401);
+  expect(await hasGithubLink()).toBe(true);
+  expect((await link()).status).toBe(429);
+  expect(mocks.callNest).toHaveBeenCalledTimes(5);
+  expect(mocks.createSession).not.toHaveBeenCalled();
+});
+it("rejects expired proof and clears a pending link when a new GitHub flow starts", async () => {
+  await rememberGithubLink("server-only-proof");
+  const nonce = mocks.jar.get("kheleo_github_link")!;
+  await store.delete(`oauth:github:link:${nonce}`);
+  expect(await hasGithubLink()).toBe(false);
+  expect((await link()).status).toBe(401);
+  await rememberGithubLink("replacement-proof");
+  const replacement = mocks.jar.get("kheleo_github_link")!;
+  await start();
+  expect(await store.get(`oauth:github:link:${replacement}`)).toBeNull();
+  expect(mocks.jar.has("kheleo_github_link")).toBe(false);
+});
+it("rejects concurrent link submissions without duplicating the upstream mutation", async () => {
+  await rememberGithubLink("server-only-proof");
+  const nonce = mocks.jar.get("kheleo_github_link")!;
+  await store.setIfAbsent(`oauth:github:link:lock:${nonce}`, "another-request", 30);
+  expect((await link()).status).toBe(409);
+  expect(mocks.callNest).not.toHaveBeenCalled();
 });
 it("does not expose credential forms through APP_ENV=test in a production build", () => {
   vi.stubEnv("NODE_ENV", "production");

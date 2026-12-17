@@ -3,25 +3,27 @@ import { GithubSignInButton } from "./github-sign-in-button";
 import { authMethods } from "@/server/auth/methods";
 import { LoginForm } from "./login-form";
 import { RegistrationForm } from "./registration-form";
+import { GithubAccountLinkForm } from "./github-account-link-form";
 
 interface AuthEntryProps {
   mode: "login" | "register";
   error?: string | undefined;
+  linkPending?: boolean;
 }
 const errors: Record<string, string> = {
   cancelled: "GitHub sign-in was cancelled. You can try again or explore the public demo.",
   failed:
     "GitHub sign-in could not be completed. Please start again. The public demo is available without signing in.",
   link_required:
-    "An account already uses this email. Contact the maintainers to link GitHub while preserving your existing sports passport.",
+    "An account already uses this email. Start GitHub sign-in again to verify your existing password and preserve your sports passport. If you cannot verify the password, contact the maintainers.",
   access_denied: "This account needs maintainer review before GitHub access can be enabled.",
 };
 
-export function AuthEntry({ mode, error }: AuthEntryProps) {
+export function AuthEntry({ mode, error, linkPending = false }: AuthEntryProps) {
   const methods = authMethods();
   return (
     <div className="space-y-6">
-      {error && errors[error] && (
+      {error && errors[error] && !linkPending && (
         <p
           role="alert"
           className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm leading-6"
@@ -29,7 +31,8 @@ export function AuthEntry({ mode, error }: AuthEntryProps) {
           {errors[error]}
         </p>
       )}
-      {methods.github && (
+      {methods.github && linkPending && <GithubAccountLinkForm />}
+      {methods.github && !linkPending && (
         <section className="space-y-4" aria-label="GitHub sign-in">
           <GithubSignInButton />
           <p className="text-sm leading-6 text-muted-foreground">

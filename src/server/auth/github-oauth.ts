@@ -15,6 +15,7 @@ import { getStore } from "./session-store";
 import { createSession } from "./session";
 import { homeForRole } from "./permissions";
 import { authMethods } from "./methods";
+import { clearGithubLink, rememberGithubLink } from "./github-link";
 
 const nonceCookie = "kheleo_github_flow";
 const lifetime = 600;
@@ -45,6 +46,7 @@ export async function startGithubSignIn(request: Request): Promise<Response> {
     if (!authMethods().github)
       fail(503, "GitHub sign-in is being configured. Please explore the demo.");
     const { url } = providerConfiguration();
+    await clearGithubLink();
     const environment = getEnvironment();
     await rateLimit("github-sign-in:start", 60);
     const nonce = randomBytes(32).toString("hex");
@@ -113,6 +115,10 @@ export async function completeGithubSignIn(request: Request): Promise<Response> 
         path: "auth/github",
         body: JSON.stringify({ identityAccessToken: token.access_token }),
         operationId: randomUUID(),
+      }).catch(async (error: unknown) => {
+        if (error instanceof ApiError && error.status === 409)
+          await rememberGithubLink(token.access_token);
+        throw error;
       }),
     );
     const session = await createSession(auth);
