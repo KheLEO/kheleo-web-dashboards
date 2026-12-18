@@ -41,9 +41,8 @@ function getPooledClient(baseURL: string): AxiosInstance {
 export async function callNest(request: NestRequest): Promise<unknown> {
   const baseURL = getEnvironment().NEST_API_URL.replace(/\/$/, "") + "/";
   const client = getPooledClient(baseURL);
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  const headers: Record<string, string> = {};
+  if (request.body !== undefined) headers["Content-Type"] = "application/json";
   if (request.token) headers["Authorization"] = `Bearer ${request.token}`;
   if (request.operationId) headers["Idempotency-Key"] = request.operationId;
   if (request.signature) headers[request.signature.name] = request.signature.value;
