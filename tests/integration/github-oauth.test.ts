@@ -302,9 +302,9 @@ it("rejects concurrent link submissions without duplicating the upstream mutatio
   expect((await link()).status).toBe(409);
   expect(mocks.callNest).not.toHaveBeenCalled();
 });
-it("does not expose credential forms through APP_ENV=test in a production build", () => {
+it("supports password access in a production build", () => {
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("APP_ENV", "test");
   vi.stubEnv("CONTACT_VERIFICATION_ENABLED", "false");
-  expect(authMethods()).toEqual({ github: true, credentials: false });
+  expect(authMethods()).toEqual({ github: true, credentials: true });
 });

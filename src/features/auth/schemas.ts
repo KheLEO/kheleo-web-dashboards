@@ -9,7 +9,7 @@ export const identityFields: readonly FieldDefinition[] = [
     type: "password",
     required: true,
     sensitive: true,
-    hint: "Used only for one-time cryptographic hash verification. Never stored in plaintext.",
+    hint: "The number is not stored in plaintext. Identity verification requires review.",
   },
 ];
 
@@ -72,7 +72,7 @@ export const registrationFields: readonly FieldDefinition[] = [
     name: "role",
     label: "Account role",
     type: "select",
-    options: ["ATHLETE", "ORGANIZER", "SCOUT"],
+    options: ["ATHLETE"],
     optionLabels: {
       ATHLETE: "Athlete / Player",
       ORGANIZER: "Tournament Organizer",
@@ -80,6 +80,13 @@ export const registrationFields: readonly FieldDefinition[] = [
     },
     required: true,
   },
+  ...identityFields.map((field) => ({
+    ...field,
+    name: "governmentId.idNumber",
+    label: "Aadhaar number (optional)",
+    required: false,
+    hint: "You can add this later from your passport. Verification remains pending until review.",
+  })),
 ];
 
 export const authFields: readonly FieldDefinition[] = [

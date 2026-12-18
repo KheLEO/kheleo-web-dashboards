@@ -101,7 +101,8 @@ export function SchemaForm<T>({
                 : undefined,
             values,
           );
-        const raw = typeof value === "string" ? value.trim() : "";
+        const raw =
+          typeof value === "string" ? (field.type === "password" ? value : value.trim()) : "";
         if (!raw) continue;
         const parsed: unknown =
           field.valueType === "number"

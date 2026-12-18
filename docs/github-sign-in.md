@@ -1,3 +1,5 @@
+> Superseded for player access: see [password access](password-access.md). GitHub is no longer required or offered in the player sign-in UI. The notes below describe the earlier recovery implementation.
+
 # GitHub sign-in and reviewer access
 
 Production sign-in uses GitHub through Supabase. The browser posts to `/api/session/github` using a same-origin request and navigates to the returned authorization URL; this retains the restrictive `form-action self` CSP without cross-origin form redirects. The server keeps a short-lived PKCE verifier in Redis and an opaque HttpOnly nonce in the browser. Supabase completes GitHub authorization, then redirects to `/api/session/github/callback`. The server exchanges the authorization code, sends the Supabase proof to NestJS `POST /api/v1/auth/github`, and creates the existing Redis-backed KheLEO session. Supabase/provider tokens never enter application JavaScript, URLs or local storage.

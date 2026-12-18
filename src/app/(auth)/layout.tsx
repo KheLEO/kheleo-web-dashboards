@@ -24,7 +24,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </p>
           <div className="mt-8 border-l-2 border-primary pl-5 text-sm leading-6 text-muted-foreground">
             Organizer and scout accounts require administrator approval. Athlete accounts can begin
-            building their own sports passport after contact verification.
+            building their own sports passport after signup. Identity verification is reviewed
+            separately.
           </div>
           <Link
             href="/demo"
