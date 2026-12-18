@@ -32,4 +32,8 @@ Add the exact final Vercel origin to backend CORS_ORIGINS for Socket.IO. Retain 
 4. Update mentor/public links and PulseHarbor to monitor only the backend's /api/v1/health. Vercel does not need keep-awake pings.
 5. Suspend the old Render frontend only after the Vercel checks pass. Suspension can break old reviewer URLs; update their link first. Preserve the service for rollback until the new URL is accepted.
 
-Password restoration is already live on Render and independently verified. Vercel migration is not complete merely because this configuration is committed; deployment, credentials/network connectivity and the cutover gates must be recorded in the live recovery report.
+Completed 2026-12-18: https://kheleo-web-dashboards.vercel.app is public on Vercel (deployment dpl_5bgMmpKnLQJfZEi9YHZQC73JWfdw, source ec97a4e). Live signup/login/refresh/logout and account isolation passed; the synthetic account was deactivated. Render backend deployment dep-dcicsarncjis73apu8a0 reports healthy PostgreSQL and Redis; HTTP and Socket.IO accept the exact Vercel origin. The old Render frontend is suspended. Backend-only GitHub keepalive run 50238094149 passed.
+
+Vercel production variables were transferred directly through authenticated CLIs without printing secrets. Shared Redis uses its authenticated TLS external URL; Render external networking permits incoming IPs because Hobby Vercel functions do not have a fixed egress address configured. Backend Redis stays on the private authenticated connection. Production credentials were not added to preview/development environments. Frontend Git integration is not connected; deployment currently uses the CLI.
+
+Only the KheLEO frontend was suspended. Other applications in the same Render workspace still share its free-hour allowance. This migration does not reset already consumed monthly usage. The previous Render frontend URL is retired; share the Vercel URL.
