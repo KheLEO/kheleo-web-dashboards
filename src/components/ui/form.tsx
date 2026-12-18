@@ -77,6 +77,7 @@ export function SchemaForm<T>({
   } = useForm<Record<string, unknown>>({ defaultValues: defaults ?? {} });
   const [message, setMessage] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
   const operation = useRef<MutationOperation | null>(null);
   const flight = useRef(false);
   const onSubmit = async (values: Record<string, unknown>): Promise<void> => {
@@ -134,6 +135,7 @@ export function SchemaForm<T>({
       await submit(result.data, operation.current);
       operation.current = null;
       for (const field of fields) if (field.sensitive) resetField(field.name, { defaultValue: "" });
+      setVisiblePasswords({});
       setMessage(successMessage);
       onSuccess?.();
     } catch (error: unknown) {
@@ -208,21 +210,45 @@ export function SchemaForm<T>({
                   disabled={disabled || !isHydrated || isSubmitting}
                 />
               ) : (
-                <input
-                  id={field.name}
-                  aria-label={field.ariaLabel}
-                  placeholder={field.placeholder}
-                  aria-describedby={field.hint ? `${field.name}-hint` : undefined}
-                  className="control"
-                  {...register(field.name)}
-                  type={field.type ?? "text"}
-                  required={field.required}
-                  min={field.min}
-                  max={field.max}
-                  step={field.step ?? (field.type === "number" ? "any" : undefined)}
-                  disabled={disabled || !isHydrated || isSubmitting}
-                  autoComplete={field.sensitive ? "off" : undefined}
-                />
+                <div className="relative">
+                  <input
+                    id={field.name}
+                    aria-label={field.ariaLabel}
+                    placeholder={field.placeholder}
+                    aria-describedby={field.hint ? `${field.name}-hint` : undefined}
+                    className={field.type === "password" ? "control pr-20" : "control"}
+                    {...register(field.name)}
+                    type={
+                      field.type === "password" && visiblePasswords[field.name]
+                        ? "text"
+                        : (field.type ?? "text")
+                    }
+                    required={field.required}
+                    min={field.min}
+                    max={field.max}
+                    step={field.step ?? (field.type === "number" ? "any" : undefined)}
+                    disabled={disabled || !isHydrated || isSubmitting}
+                    autoComplete={field.sensitive ? "off" : undefined}
+                  />
+                  {field.type === "password" && (
+                    <button
+                      type="button"
+                      aria-label={`${visiblePasswords[field.name] ? "Hide" : "Show"} ${field.label.toLowerCase()}`}
+                      aria-controls={field.name}
+                      aria-pressed={Boolean(visiblePasswords[field.name])}
+                      className="absolute right-2 top-1/2 min-h-11 -translate-y-1/2 rounded px-2 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                      disabled={disabled || !isHydrated || isSubmitting}
+                      onClick={() =>
+                        setVisiblePasswords((current) => ({
+                          ...current,
+                          [field.name]: !current[field.name],
+                        }))
+                      }
+                    >
+                      {visiblePasswords[field.name] ? "Hide" : "Show"}
+                    </button>
+                  )}
+                </div>
               )}
               {field.hint && (
                 <span

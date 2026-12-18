@@ -72,13 +72,14 @@ export const registrationFields: readonly FieldDefinition[] = [
     name: "role",
     label: "Account role",
     type: "select",
-    options: ["ATHLETE"],
+    options: ["ATHLETE", "ORGANIZER", "SCOUT"],
     optionLabels: {
       ATHLETE: "Athlete / Player",
       ORGANIZER: "Tournament Organizer",
       SCOUT: "Scout / Academy",
     },
     required: true,
+    hint: "Organizer and scout tools require administrator approval after signup.",
   },
   ...identityFields.map((field) => ({
     ...field,

@@ -20,7 +20,8 @@ it("renders password access without GitHub or contact delivery in production", (
       expect(html).not.toContain("being configured");
       if (mode === "register") {
         expect(html).toContain("Aadhaar number (optional)");
-        expect(html).not.toContain('value="ORGANIZER"');
+        expect(html).toContain('value="ORGANIZER"');
+        expect(html).toContain('value="SCOUT"');
       }
     }
   } finally {

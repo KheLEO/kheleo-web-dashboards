@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SchemaForm } from "@/components/ui/form";
-import { loginSchema } from "@/contracts/auth";
-import { loginFields } from "@/features/auth/schemas";
+import { loginSchema, registerSchema } from "@/contracts/auth";
+import { loginFields, registrationFields } from "@/features/auth/schemas";
 
 vi.mock("@/features/auth/session-provider", () => ({
   useSession: () => ({
@@ -19,6 +19,49 @@ vi.mock("@/features/passport/api", () => ({
 import { ProfileForm } from "@/features/passport/profile-form";
 
 afterEach(cleanup);
+it.each(["ORGANIZER", "SCOUT"])(
+  "submits signup with the selected %s role",
+  async (role: string) => {
+    const submit = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(
+      <SchemaForm
+        schema={registerSchema}
+        fields={registrationFields}
+        defaults={{ role: "ATHLETE" }}
+        submit={submit}
+        submitLabel="Create account"
+      />,
+    );
+    await user.type(screen.getByLabelText("Full name"), "Synthetic Staff");
+    await user.type(screen.getByLabelText("Email address"), "staff@example.test");
+    await user.type(screen.getByLabelText("Phone number"), "+12025550180");
+    await user.type(screen.getByLabelText("Password", { exact: true }), "synthetic password");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Account role" }), role);
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    expect(submit.mock.calls[0]?.[0]).toMatchObject({ role });
+  },
+);
+
+it("shows and hides the entered password without submitting or changing it", async () => {
+  const submit = vi.fn().mockResolvedValue(undefined);
+  const user = userEvent.setup();
+  render(
+    <SchemaForm schema={loginSchema} fields={loginFields} submit={submit} submitLabel="Sign in" />,
+  );
+  const password = screen.getByLabelText("Password", { exact: true });
+  await user.type(password, " password with spaces ");
+  expect(password).toHaveAttribute("type", "password");
+  await user.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password).toHaveAttribute("type", "text");
+  expect(password).toHaveValue(" password with spaces ");
+  await user.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(password).toHaveAttribute("type", "password");
+  expect(password).toHaveValue(" password with spaces ");
+  expect(submit).not.toHaveBeenCalled();
+});
+
 it("submits email/phone and password through the login form", async () => {
   const submit = vi.fn().mockResolvedValue(undefined);
   const user = userEvent.setup();

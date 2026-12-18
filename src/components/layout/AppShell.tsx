@@ -14,6 +14,8 @@ export interface AppShellProps {
 
 export async function AppShell({ workspace, children }: AppShellProps) {
   const session = await requireWorkspace(workspace);
+  const approvalPending =
+    ["ORGANIZER", "SCOUT"].includes(session.user.role) && !session.user.isVerified;
 
   return (
     <SessionProvider
@@ -36,7 +38,18 @@ export async function AppShell({ workspace, children }: AppShellProps) {
             id="main-content"
             className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden xl:max-w-[1440px] flex-1 px-4 py-6 pb-24 sm:px-8 sm:py-8 lg:pb-12"
           >
-            {children}
+            {approvalPending ? (
+              <section className="panel space-y-3" role="status">
+                <h1 className="text-2xl font-semibold">Account awaiting approval</h1>
+                <p className="text-muted-foreground">
+                  Your {session.user.role === "ORGANIZER" ? "organizer" : "scout"} account has been
+                  created. An administrator must approve your identity before you can use these
+                  tools. You can sign out and return with your email or phone and password.
+                </p>
+              </section>
+            ) : (
+              children
+            )}
           </main>
 
           <footer className="mx-4 mb-16 lg:mb-0 flex flex-wrap justify-between gap-2 border-t border-border/60 py-5 text-[10px] uppercase tracking-widest text-muted-foreground sm:mx-8">

@@ -2,7 +2,7 @@
 
 Start at https://kheleo-web-dashboards.vercel.app/demo for the explicitly fictional, read-only preview, or create a player account at https://kheleo-web-dashboards.vercel.app/signup. The player flow uses a password and email/phone; no GitHub account is needed. Aadhaar is optional during signup and can be added later. Do not use a real government ID merely to review the interface.
 
-Suggested review: create an athlete account, open the dashboard and sports passport, inspect incomplete-profile guidance, refresh the page, sign out, and sign back in with the same password. Organizer/scout/admin workflows can be reviewed in the public demo; new player signup does not grant those roles.
+Suggested review: create an athlete account, open the dashboard and sports passport, inspect incomplete-profile guidance, refresh the page, sign out, and sign back in with the same password. Signup also offers Organizer and Scout. New staff accounts can sign in but see an approval-pending workspace; protected tools require administrator approval. The public demo previews those workflows without approval. Administrator signup remains restricted.
 
 ## Validation boundary
 
