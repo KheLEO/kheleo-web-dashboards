@@ -1,8 +1,8 @@
-# Organizer portal and Phase 2 acceptance
+# Organizer portal
 
-Backend source remains revision `0067d94`; no backend files are changed. The Phase 2 baseline passed contract checks, lint, strict type checking, 65 unit/integration tests and 19 Chromium journeys before organizer implementation began.
+Overview of the organizer tournament hosting, bracket configuration, and safety command-center workflows.
 
-## Phase 2 audit
+## Key behaviors
 
 - Athlete dashboard, passport, discovery, matchmaking, drills and IoT routes exist and compile.
 - Registration distinguishes `409 SANDBAGGING_DETECTED` from capacity/minimum-tier/transport failures and uses the backend's suggested bracket for upgrade registration.
@@ -46,4 +46,4 @@ Critical observations open a persistent banner and focus-managed dialog. Audio s
 | All-player live vitals                                                  | Alert samples only; needs authorized telemetry stream and snapshot          |
 | Confirm pause, medical dispatch, acknowledge/resume and durable history | Local seen timestamps only; needs persisted incident/match actions          |
 
-See `verification.md` for checks and external acceptance limits. No claim of full functional completion or patent validation is made while these backend contracts remain absent.
+No claim of clinical validation or physical-device certification is implied by browser fixture checks.

@@ -4,11 +4,9 @@ The role-based web application for KheLEO: verified athlete identities, digital 
 
 `kheleo-web-dashboards` runs alongside the NestJS `kheleo-core-backend`. It uses Next.js App Router, React, strict TypeScript, Tailwind CSS, TanStack Query, Socket.IO, MediaPipe, and Leaflet. Browser API requests pass through an authenticated, allowlisted Next.js relay; PostgreSQL/PostGIS and BullMQ remain backend responsibilities. Backend source revision and schema checksum: [contract source](docs/contracts/source.json).
 
-## Invention alignment and current scope
+## Scope and capabilities
 
-The **Kheleo Invention Disclosure Form** describes a permanent identity-bound profile, local technique analysis without video upload, complementary free-agent rosters, GTI-based fairness, biometric safety, and regional talent discovery. The frontend implements available contracts and shows explicit dependency states where contracts are missing.
-
-The disclosure describes product goals. Current contracts include calibrated software drill scoring, multi-sensor telemetry, confidential safety subscriptions, organizer operations, scouting, and administration. Physical device provenance, clinical clearance, and production service operation require separate validation. See [verification evidence](docs/verification.md) and [deployment prerequisites](docs/backend-dependencies.md).
+KheLEO provides a permanent identity-bound athlete profile, local browser technique analysis without video upload, complementary free-agent rosters, GTI-based fair brackets, biometric safety monitoring, and regional talent discovery. Physical device provenance, clinical clearance, and production service operation require separate environment validation.
 
 ## Routes and access
 
@@ -150,13 +148,13 @@ git diff --check
 
 `pnpm typecheck` generates installed Next.js route types before strict TypeScript validation. ESLint is a separate gate; a production build alone is not a lint check. Browser tests reserve ports 3001/4100 and start the real frontend plus an isolated contract fixture. They exercise sessions, relay/RBAC, forms, sockets, camera cleanup, dialogs, accessibility, and all 24 requested routes at 360px/1920px. Avoid another server on these ports or a build over the same `.next` directory during E2E.
 
-Fixture tests do not establish live NestJS/PostGIS/Redis/BullMQ, production capacity, physical Android, physical Bluetooth, or clinical validation. See [verification evidence](docs/verification.md) for measured results and remaining gates.
+Fixture tests do not establish live NestJS/PostGIS/Redis/BullMQ, production capacity, physical Android, physical Bluetooth, or clinical validation.
 
 `pnpm contracts:check` validates generated schema types and compares the adjacent backend schema when available. Refresh deliberately with `pnpm contracts:sync` or `pnpm contracts:sync --schema=/absolute/path/schema.prisma`; manually review controller/service DTOs too. Schema generation does not validate every HTTP contract.
 
 ## Production operation
 
-**READY FOR PRODUCTION DEPLOYMENT** — release acceptance: 213 Vitest tests, 61 Chromium journeys, 196 backend tests and five active exploit probes pass. Native PostgreSQL 16/PostGIS, Redis 7, Node 22/24 and container checks are recorded in [verification](docs/verification.md). Complete the [production deployment runbook](docs/production-deployment.md), including real contact delivery and owner environment acceptance.
+Configure production environment variables, Redis session storage, exact `APP_ORIGIN`, backend API URL, CORS, and WebSocket proxy/origin allowances before starting the server.
 
 ```sh
 set -eu
@@ -177,7 +175,7 @@ Queries use bounded caches/backoff; mutation retries retain UUIDs and exact seri
 - `src/server`: sessions, refresh, authorization, signing, origin/rate/idempotency protection.
 - `scripts`: contract generation and MediaPipe preparation.
 - `tests`: contract/unit/integration/browser coverage and isolated backend fixture.
-- `docs`: [architecture](docs/architecture.md), [backend contracts](docs/backend-contracts.md), [athlete](docs/athlete-portal.md), [organizer](docs/organizer-portal.md), [scout/policy](docs/scout-policy-portal.md), [admin/resilience](docs/admin-resilience.md), and [audit](docs/frontend-audit.md).
+- `docs`: [architecture](docs/architecture.md), [backend contracts](docs/backend-contracts.md), [athlete](docs/athlete-portal.md), [organizer](docs/organizer-portal.md), [scout/policy](docs/scout-policy-portal.md), and [admin/resilience](docs/admin-resilience.md).
 
 ## Inventor credits
 

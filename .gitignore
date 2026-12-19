@@ -11,3 +11,35 @@ test-results/
 public/mediapipe/
 public/models/
 next-env.d.ts
+
+# Internal AI agent instructions, prompts & audit artifacts
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+CODEX.md
+COPILOT.md
+.cursorrules
+.windsurfrules
+.clinerules
+.aider*
+.cursor/
+.codex/
+.gemini/
+.claude/
+.copilot/
+.antigravity/
+*AUDIT_REPORT*.md
+*ACCEPTANCE*.md
+*prompt*.md
+*prompts*.md
+PHASE_*.md
+Invention_Disclosure*
+
+# Secrets, keys & local env files (keep .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks

@@ -1,8 +1,8 @@
 # Scout, academy and policy portal
 
-Backend source remains `0067d94`; this change does not modify backend files. Existing role values are preserved: academies use `SCOUT`; federation/policy accounts use `FEDERATION_ADMIN`. Privileged accounts require authorized provisioning.
+Existing role values are preserved: academies use `SCOUT`; federation/policy accounts use `FEDERATION_ADMIN`. Privileged accounts require authorized provisioning.
 
-## Phase 3 audit
+## Background
 
 Before scout implementation, contract generation, lint, strict typing, 71 unit/integration tests and 24 browser journeys passed. Protected organizer dashboard, directory, creation, bracket and safety routes exist. The event wizard creates supported metadata, venue, team/capacity/prize configuration; bracket drafts provide GTI sliders and entry fees.
 
@@ -34,6 +34,6 @@ CSV and JSON exports include generation time, planning target and unknown-comple
 
 The backend does not report aggregate completeness, state-qualified district identities, rural classification, academy infrastructure or causal funding eligibility. Centroid circles are not district-boundary choropleths, and the planning target does not establish a funding decision. Exports preserve these limitations.
 
-## Release evidence and external gates
+## Scope and external gates
 
-See `verification.md` for final checks. Browser journeys use the isolated contract fixture and real frontend HTTP/session/relay behavior. Live NestJS/PostGIS/Redis/BullMQ, physical wearables and authorized staging safety broadcasts remain unverified. Backend listing/history/outreach contracts and production scoring/realtime isolation remain release prerequisites.
+Browser journeys use the isolated contract fixture and real frontend HTTP/session/relay behavior. Live NestJS/PostGIS/Redis/BullMQ, physical wearables and authorized staging safety broadcasts require separate environment validation.

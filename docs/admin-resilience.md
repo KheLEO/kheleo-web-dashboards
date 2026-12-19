@@ -1,8 +1,8 @@
 # Super-admin portal and resilience
 
-Backend source remains `0067d94`. No backend source, deployment, privileged provisioning or new admin API is included. Admin routes require `SUPER_ADMIN` in their server layout; navigation is presentation only.
+Admin routes require `SUPER_ADMIN` in their server layout; navigation is presentation only.
 
-## Phase 4 audit
+## Scope notes
 
 Before this change, contract checks, lint, strict typing, 77 unit/integration tests and 31 browser journeys passed. Scout dashboard, feed, leaderboards and heatmap routes compile. The authorized passport inspector, real alert acknowledgement and regional centroid/equity layers work through the existing relay.
 
@@ -40,5 +40,3 @@ These controls reduce duplicate work and bound browser resources. They do not pr
 App and global errors use Next.js 16.4's documented `retry()` callback to re-fetch/re-render, plus explicit reload/home recovery. Raw exception messages are not rendered. Global error includes its own document and stylesheet because the root layout/providers may be unavailable. Not-found recovery remains styled and has a tested home action.
 
 Framework error boundaries cover rendering failures; they do not guarantee recovery from browser termination, out-of-memory failure, every event handler error or infrastructure outage. Async actions still require explicit error handling. No universal crash-proofing claim is made.
-
-See `verification.md` for final evidence and external gates.

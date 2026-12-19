@@ -1,8 +1,8 @@
-# Athlete portal and Phase 1 audit
+# Athlete portal
 
-The audit and athlete update target frontend `origin/main` and backend source revision `0067d94`. Backend files are unchanged.
+Overview of the athlete portal workflows, pose practice pipeline, and wearable integration.
 
-## Phase 1 findings and fixes
+## Security and architecture notes
 
 | Finding                                                                     | Resulting behavior                                                                                                                                                 |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -41,4 +41,4 @@ Production submission remains rejected by the relay. Testing signed practice ing
 
 The standard heart-rate characteristic supplies BPM only. Missing SpO₂ and temperature remain unavailable and prevent hardware ingestion. Simulator readings are local outside isolated staging. Signed simulator ingestion requires its separate server configuration and cannot attach to real tournament/bracket/match records. UI preview severity and an actual backend ingestion response are distinguished; a match-less `MATCH_PAUSED` directive does not claim a persisted match change.
 
-Live NestJS/PostGIS/Redis/BullMQ, physical wearable testing and approved scoring calibration remain external acceptance gates. See `verification.md` and `backend-dependencies.md`.
+Live NestJS/PostGIS/Redis/BullMQ, physical wearable testing and approved scoring calibration remain external acceptance gates.
