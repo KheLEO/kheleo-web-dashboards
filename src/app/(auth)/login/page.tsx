@@ -1,14 +1,20 @@
 import Link from "next/link";
-import { LoginForm } from "@/features/auth/login-form";
+import { AuthEntry } from "@/features/auth/auth-entry";
 
-export default function LoginPage() {
+export const dynamic = "force-dynamic";
+interface LoginPageProps {
+  searchParams: Promise<{ authError?: string }>;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { authError } = await searchParams;
   return (
     <>
       <h2 className="text-2xl font-semibold">Welcome back</h2>
       <p className="mb-7 mt-2 text-sm text-muted-foreground">
-        Sign in with your email or phone number and password.
+        Sign in to your sports passport and workspace.
       </p>
-      <LoginForm />
+      <AuthEntry mode="login" error={authError} />
       <p className="mt-6 text-sm text-muted-foreground">
         New to KheLEO?{" "}
         <Link className="text-primary underline underline-offset-4" href="/signup">

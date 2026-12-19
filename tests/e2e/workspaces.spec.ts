@@ -198,6 +198,7 @@ test("landing and mobile authentication are accessible without overflow", async 
   );
   await page.screenshot({ path: "test-results/landing-mobile.png", fullPage: true });
   await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Welcome back", exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 test("rejects bad credentials and protects direct workspace access", async ({ page }) => {

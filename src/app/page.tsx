@@ -62,7 +62,7 @@ export default async function Home() {
                 </Link>
               </Button>
               <Button variant="ghost" asChild>
-                <Link href="/login">Open Workspace</Link>
+                <Link href="/demo">Explore demo · no account needed</Link>
               </Button>
             </div>
           </div>

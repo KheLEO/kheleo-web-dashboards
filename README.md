@@ -1,5 +1,7 @@
 # KheLEO Web Dashboards
 
+[Public read-only portfolio demo](https://kheleo-web-dashboards.onrender.com/demo) · [GitHub sign-in setup and incident notes](docs/github-sign-in.md)
+
 The role-based web application for KheLEO: verified athlete identities, digital sports passports, fair competition entry, free-agent teams, private browser pose analysis, wearable monitoring, and grassroots talent discovery.
 
 `kheleo-web-dashboards` runs alongside the NestJS `kheleo-core-backend`. It uses Next.js App Router, React, strict TypeScript, Tailwind CSS, TanStack Query, Socket.IO, MediaPipe, and Leaflet. Browser API requests pass through an authenticated, allowlisted Next.js relay; PostgreSQL/PostGIS and BullMQ remain backend responsibilities. Backend source revision and schema checksum: [contract source](docs/contracts/source.json).
@@ -22,7 +24,7 @@ The landing page provides four portal entry points. Protected server layouts enf
 
 Short workspace roots and older `/register`, `/athlete/wearable`, `/scout/prospects`, and `/scout/regional` paths remain supported. Detail routes support passport editing, tournament/bracket/pool workflows, organizer events, and scout passport inspection. `UMPIRE` accounts receive an unsupported-workspace screen.
 
-Public signup supports athletes, organizers, and scouts; organizer/scout access remains pending administrator identity approval. Privileged administrators require authorized provisioning. Authentication uses contact details plus government-ID proof; no password, OTP, Supabase authentication, or client role-switching flow is fabricated.
+Production account entry uses GitHub through Supabase when the provider is enabled. New GitHub accounts start as athletes and remain government-ID unverified; staff access requires administrator review. Legacy email/phone forms are available only locally while SMTP/SMS delivery is unconfigured. The separate public demo uses fictional data and grants no access to real athlete records. See the GitHub sign-in setup guide above for deployment prerequisites and verification limits.
 
 ## Multi-portal features
 

@@ -24,6 +24,7 @@ export interface UserScalar {
   passwordHash: string | null;
   phone: string | null;
   email: string | null;
+  githubSubject: string | null;
   role: UserRole;
   isActive: boolean;
   isRecoveryBlocked: boolean;
@@ -317,6 +318,7 @@ export interface SecurityAuditLogScalar {
 }
 
 export interface WearableSessionScalar {
+  hardwareObservedAt: ISODateString | null;
   readingsCount: number;
   heartRateSum: number;
   spo2Sum: number;
