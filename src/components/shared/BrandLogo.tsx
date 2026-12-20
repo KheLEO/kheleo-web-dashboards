@@ -62,7 +62,8 @@ export function BrandLogo({
       <div className={logoBadgeVariants({ size, glow })}>
         <Image
           src="/kheleo-logo.png"
-          alt="KheLEO"
+          alt=""
+          aria-hidden="true"
           width={pixelSize}
           height={pixelSize}
           priority
