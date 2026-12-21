@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/shared/async-state";
 import { VitalsChart } from "@/features/safety/vitals-chart";
 import { telemetryResultSchema, type TelemetryResponse, classifyVitals } from "@/contracts/safety";
-import { asApiError } from "@/lib/api/errors";
+import { ApiError, asApiError } from "@/lib/api/errors";
 import { telemetrySchema } from "@/contracts/safety";
 import { sendHardwareTelemetry, sendSimulatedTelemetry } from "@/features/safety/api";
 import { useWearable } from "./use-wearable";
@@ -23,24 +23,44 @@ export function WearablePanel() {
   const wearable = useWearable();
   const queryClient = useQueryClient();
   const [context, setContext] = useState({ tournament_id: "", bracket_id: "", match_id: "" });
-  const readingSource = wearable.latest?.source;
   const session = useSession();
   const hardwareIngestion =
     session.capabilities.hardwareTelemetryIngestion ?? session.capabilities.simulatorIngestion;
-  const telemetryAllowed =
-    readingSource === "bluetooth" ? hardwareIngestion : session.capabilities.simulatorIngestion;
+  const simulatorIngestion = session.capabilities.simulatorIngestion;
+  const canIngest = hardwareIngestion || simulatorIngestion;
   const [virtualDevice, setVirtualDevice] = useState<string | null>(null);
   const [ingestion, setIngestion] = useState<TelemetryResponse | null>(null);
   const [ingest, setIngest] = useState(false);
   const [failure, setFailure] = useState<Error | null>(null);
   const dispatcher = useRef<TelemetryDispatcher | null>(null);
+  const capabilitiesRef = useRef({ hardwareIngestion, simulatorIngestion });
   useEffect(() => {
-    if (!ingest || !telemetryAllowed || wearable.status !== "connected") return;
+    capabilitiesRef.current = { hardwareIngestion, simulatorIngestion };
+  }, [hardwareIngestion, simulatorIngestion]);
+  useEffect(() => {
+    if (!ingest || !canIngest) return;
     let active = true;
     const next = new TelemetryDispatcher(
       async (operation) => {
+        const packet = telemetrySchema.parse(JSON.parse(operation.body));
+        const isSimulator = packet.source === "SIMULATOR";
+        const allowed = isSimulator
+          ? capabilitiesRef.current.simulatorIngestion
+          : capabilitiesRef.current.hardwareIngestion;
+        if (!allowed) {
+          throw new ApiError({
+            type: "about:blank",
+            title: "Telemetry disabled",
+            status: 403,
+            detail: isSimulator
+              ? "Simulated telemetry ingestion is disabled for this session."
+              : "Hardware telemetry ingestion is disabled for this session.",
+            instance: "",
+            timestamp: new Date().toISOString(),
+          });
+        }
         const result = telemetryResultSchema.parse(
-          await (readingSource === "simulator"
+          await (isSimulator
             ? sendSimulatedTelemetry(operation)
             : sendHardwareTelemetry(operation)),
         );
@@ -48,25 +68,40 @@ export function WearablePanel() {
         if (active) setIngestion(result);
         return result;
       },
-      (error) => setFailure(asApiError(error)),
+      (error) => {
+        if (active) setFailure(asApiError(error));
+      },
+      () => {
+        if (active) setFailure(null);
+      },
     );
     dispatcher.current = next;
+    const handleSessionEnded = (): void => {
+      active = false;
+      next.stop();
+      if (dispatcher.current === next) dispatcher.current = null;
+    };
+    window.addEventListener("kheleo:session-ended", handleSessionEnded);
     return () => {
       active = false;
+      window.removeEventListener("kheleo:session-ended", handleSessionEnded);
       next.stop();
       dispatcher.current = null;
     };
-  }, [ingest, telemetryAllowed, readingSource, wearable.status, queryClient, session.user.id]);
+  }, [ingest, canIngest, queryClient, session.user.id]);
   const reading = wearable.latest;
   useEffect(() => {
     if (
       !ingest ||
+      wearable.status !== "connected" ||
       !dispatcher.current ||
       !reading ||
       reading.spo2 === null ||
       reading.skinTemperature === null
     )
       return;
+    const allowed = reading.source === "simulator" ? simulatorIngestion : hardwareIngestion;
+    if (!allowed) return;
     const packet = telemetrySchema.safeParse({
       athlete_id: session.user.id,
       heart_rate: reading.heartRate,
@@ -85,7 +120,15 @@ export function WearablePanel() {
       return;
     }
     dispatcher.current.push(packet.data);
-  }, [reading, ingest, session.user.id, context]);
+  }, [
+    reading,
+    ingest,
+    wearable.status,
+    session.user.id,
+    context,
+    hardwareIngestion,
+    simulatorIngestion,
+  ]);
   const severity =
     reading && reading.spo2 !== null && reading.skinTemperature !== null
       ? classifyVitals({
