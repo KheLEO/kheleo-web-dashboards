@@ -57,6 +57,17 @@ export function makePassport(): AthletePassport {
     allBadges: [],
   };
 }
+export function makeOnboardingPassport(): AthletePassport {
+  return {
+    ...makePassport(),
+    calculationMode: "ONBOARDING_BASELINE",
+    currentGti: 0,
+    wearableScore: 0,
+    matchPerfScore: 0,
+    posturePoints: 0,
+    biomechanicalScore: 0,
+  };
+}
 export function makeBracket() {
   return {
     id: ids.bracket,

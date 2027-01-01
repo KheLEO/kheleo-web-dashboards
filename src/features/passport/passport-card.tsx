@@ -12,6 +12,7 @@ export function PassportCard({
   profile: AthletePassport;
   editable?: boolean;
 }) {
+  const onboarding = profile.calculationMode === "ONBOARDING_BASELINE";
   return (
     <section className="overflow-hidden rounded-xl border border-primary/30 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/20 bg-primary/5 px-6 py-4">
@@ -56,7 +57,7 @@ export function PassportCard({
             Grassroots talent index
           </p>
           <p className="mt-2 text-6xl font-semibold tabular-nums tracking-tight text-primary">
-            {formatNumber(profile.currentGti)}
+            {onboarding ? profile.currentGti.toFixed(1) : formatNumber(profile.currentGti)}
             <span className="ml-1 text-lg text-muted-foreground">/100</span>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">Platform-calculated GTI</p>
@@ -65,12 +66,23 @@ export function PassportCard({
       <div className="grid gap-5 border-t px-6 py-5 sm:grid-cols-3">
         {[
           { label: "Posture points", value: String(profile.posturePoints) },
-          { label: "Wearable score", value: formatNumber(profile.wearableScore) },
-          { label: "Match score", value: formatNumber(profile.matchPerfScore) },
+          {
+            label: "Wearable score",
+            value: formatNumber(profile.wearableScore),
+            unrecorded: onboarding,
+          },
+          {
+            label: "Match score",
+            value: formatNumber(profile.matchPerfScore),
+            unrecorded: onboarding,
+          },
         ].map((metric) => (
           <div key={metric.label}>
             <p className="text-xs text-muted-foreground">{metric.label}</p>
-            <p className="mt-1 text-xl font-medium tabular-nums">{metric.value}</p>
+            <p className="mt-1 text-xl font-medium tabular-nums">
+              {metric.unrecorded ? "0.0" : metric.value}
+            </p>
+            {metric.unrecorded && <p className="text-xs text-muted-foreground">Not recorded yet</p>}
           </div>
         ))}
       </div>
