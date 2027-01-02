@@ -149,6 +149,15 @@ export function AthletePassportPreview({ userId }: { userId: string }) {
   const wearable = dossier.wearable_summary;
   const totalMatches = dossier.sport_records.reduce((sum, record) => sum + record.total_matches, 0);
   const totalWins = dossier.sport_records.reduce((sum, record) => sum + record.win_count, 0);
+  // The dossier omits calculationMode. A score of 50 alone doesn't distinguish old defaults from results.
+  const unrecorded =
+    scores.gti === 0 &&
+    scores.biomechanical_score === 0 &&
+    dossier.recent_drills.length === 0 &&
+    wearable.sessions_monitored === 0 &&
+    wearable.readings_count === 0 &&
+    totalMatches === 0;
+  const formatScore = (value: number) => (unrecorded ? "0.0 · Not recorded yet" : value.toFixed(1));
   return (
     <div className="space-y-6">
       <Card>
@@ -186,7 +195,7 @@ export function AthletePassportPreview({ userId }: { userId: string }) {
           ].map(([label, score]) => (
             <div key={label}>
               <dt className="text-xs">{label}</dt>
-              <dd className="mt-2 font-semibold">{Number(score).toFixed(1)}</dd>
+              <dd className="mt-2 font-semibold">{formatScore(Number(score))}</dd>
             </div>
           ))}
         </dl>
@@ -241,7 +250,7 @@ export function AthletePassportPreview({ userId }: { userId: string }) {
           </div>
           <div>
             <dt>Consistency score</dt>
-            <dd>{wearable.consistency_score.toFixed(1)}</dd>
+            <dd>{formatScore(wearable.consistency_score)}</dd>
           </div>
           <div>
             <dt>Average heart rate</dt>

@@ -29,6 +29,13 @@ const editorSchema = z.object({
   primaryRole: z.string().min(1),
   secondaryRole: z.string().optional(),
 });
+// Older responses can contain placeholder scores even when no activity has been recorded.
+function normalizeScores(profile: AthletePassport): AthletePassport {
+  return profile.calculationMode === "ONBOARDING_BASELINE"
+    ? { ...profile, biomechanicalScore: 0, wearableScore: 0, matchPerfScore: 0 }
+    : profile;
+}
+
 export function SportsPassportCard() {
   const { user } = useSession();
   const query = usePassport();
@@ -49,7 +56,7 @@ export function SportsPassportCard() {
       operation.current = null;
       client.setQueriesData<AthletePassport>({ queryKey: ["passport", user.id] }, (previous) =>
         previous
-          ? {
+          ? normalizeScores({
               ...previous,
               currentGti: Number.isFinite(result.gti) ? result.gti : previous.currentGti,
               biomechanicalScore: result.biomechanicalScore,
@@ -66,7 +73,7 @@ export function SportsPassportCard() {
               matchPerfScore: Number.isFinite(result.matchPerformanceScore)
                 ? result.matchPerformanceScore
                 : previous.matchPerfScore,
-            }
+            })
           : previous,
       );
       void client.invalidateQueries({ queryKey: ["passport", user.id] });
@@ -93,7 +100,8 @@ export function SportsPassportCard() {
         }}
       />
     );
-  const profile = query.data;
+  const profile = normalizeScores(query.data);
+  const onboarding = profile.calculationMode === "ONBOARDING_BASELINE";
   if (!profile.primarySport || !profile.dateOfBirth || !profile.gender)
     return (
       <div className="min-w-0 max-w-full space-y-6">
@@ -222,8 +230,8 @@ export function SportsPassportCard() {
         </div>
         <div className="border-t p-6">
           <p className="mb-4 text-xs text-muted-foreground">
-            {profile.calculationMode === "ONBOARDING_BASELINE"
-              ? "Starting GTI: 30 / 100. Your performance score updates when activity is recorded."
+            {onboarding
+              ? `Starting GTI: ${gti} / 100. Your score updates as drills, wearable sessions and matches are recorded.`
               : "GTI = 0.35 × Biomechanical + 0.25 × Wearable + 0.40 × Match"}
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -239,6 +247,7 @@ export function SportsPassportCard() {
                   <strong className="text-primary">{entry.weight}%</strong>
                 </div>
                 <p className="mt-3 text-xl tabular-nums">{entry.value.toFixed(1)}</p>
+                {onboarding && <p className="text-xs text-muted-foreground">Not recorded yet</p>}
                 <div className="mt-3 h-1.5 overflow-hidden rounded bg-secondary">
                   <div className="h-full bg-primary" style={{ width: `${entry.value}%` }} />
                 </div>
